@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMPS · Admin PDF Manager</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --c-bg: #F7F6F3;
+            --c-surface: #FFFFFF;
+            --c-surface2: #F0EEE9;
+            --c-border: #E2DDD6;
+            --c-border2: #CCC8C0;
+            --c-text: #1A1916;
+            --c-text2: #5C5952;
+            --c-text3: #9B9892;
+            --c-primary: #1a56db;
+            --c-primary-soft: rgba(26, 86, 219, 0.1);
+            --c-primary-glow: rgba(26, 86, 219, 0.2);
+            --c-green: #16A34A;
+            --c-green-soft: rgba(22, 163, 74, 0.1);
+            --c-amber: #D97706;
+            --c-amber-soft: rgba(217, 119, 6, 0.1);
+            --c-red: #DC2626;
+            --c-red-soft: rgba(220, 38, 38, 0.1);
+            --c-purple: #7C3AED;
+            --c-purple-soft: rgba(124, 58, 237, 0.1);
+            --shadow-xs: 0 1px 2px rgba(0, 0, 0, .05);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, .06);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, .08);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, .1);
+            --r: 14px;
+            --r-lg: 20px;
+            --r-xl: 28px;
+        }
+
+        [data-theme="dark"] {
+            --c-bg: #111110;
+            --c-surface: #1C1B19;
+            --c-surface2: #252422;
+            --c-border: #2E2D2A;
+            --c-border2: #3D3C38;
+            --c-text: #F5F4F0;
+            --c-text2: #A8A49E;
+            --c-text3: #6B6760;
+            --c-primary: #3B82F6;
+            --c-primary-soft: rgba(59, 130, 246, 0.12);
+            --c-primary-glow: rgba(59, 130, 246, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--c-bg);
+            color: var(--c-text);
+            min-height: 100vh;
+            transition: background .3s, color .3s;
+        }
+
+        input,
+        textarea,
+        select {
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--c-border2);
+            border-radius: 99px;
+        }
+
+        /* SMPS Brand Strip */
+        .smps-brand-strip {
+            background: linear-gradient(135deg, #0f2a6b 0%, #1a56db 50%, #0ea5e9 100%);
+            color: #fff;
+            text-align: center;
+            padding: 6px 20px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .08em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            position: relative;
+            z-index: 100;
+        }
+
+        .smps-brand-strip span {
+            opacity: .75;
+        }
+
+        .smps-brand-strip .dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .5);
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--c-bg);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .loader-logo {
+            width: 90px;
+            height: 90px;
+            background: var(--c-primary-soft);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .loader-logo i {
+            font-size: 3rem;
+            color: var(--c-primary);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .loader-ring {
+            width: 36px;
+            height: 36px;
+            border: 3px solid var(--c-border);
+            border-top-color: var(--c-primary);
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader-text {
+            font-size: 13px;
+            color: var(--c-text3);
+            letter-spacing: .05em;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Card */
+        .card {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .03em;
+        }
+
+        .badge-blue {
+            background: var(--c-primary-soft);
+            color: var(--c-primary);
+        }
+
+        .badge-green {
+            background: var(--c-green-soft);
+            color: var(--c-green);
+        }
+
+        .badge-red {
+            background: var(--c-red-soft);
+            color: var(--c-red);
+        }
+
+        .badge-amber {
+            background: var(--c-amber-soft);
+            color: var(--c-amber);
+        }
+
+        .badge-purple {
+            background: var(--c-purple-soft);
+            color: var(--c-purple);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-family: inherit;
+            font-size: .875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: var(--c-primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            opacity: .9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--c-primary-glow);
+        }
+
+        .btn-success {
+            background: var(--c-green);
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            opacity: .9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+        }
+
+        .btn-danger {
+            background: var(--c-red-soft);
+            color: var(--c-red);
+            border: 1px solid rgba(220, 38, 38, .2);
+        }
+
+        .btn-danger:hover {
+            background: rgba(220, 38, 38, .15);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--c-text2);
+            border: 1px solid var(--c-border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--c-surface2);
+            color: var(--c-text);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: .8rem;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border-radius: 8px;
+        }
+
+        /* Input */
+        .input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid var(--c-border);
+            border-radius: 10px;
+            background: var(--c-surface);
+            color: var(--c-text);
+            font-family: inherit;
+            font-size: .9rem;
+            transition: .2s;
+        }
+
+        .input:focus {
+            border-color: var(--c-primary);
+            box-shadow: 0 0 0 3px var(--c-primary-glow);
+            outline: none;
+        }
+
+        textarea.input {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* Form Group */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: .8rem;
+            font-weight: 600;
+            color: var(--c-text2);
+            margin-bottom: 6px;
+            letter-spacing: .03em;
+        }
+
+        /* Top Navigation */
+        #top-nav {
+            position: fixed;
+            top: 32px;
+            left: 0;
+            right: 0;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            background: var(--c-surface);
+            border-bottom: 1px solid var(--c-border);
+            z-index: 900;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: var(--c-text);
+            text-decoration: none;
+            letter-spacing: -.02em;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--c-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.2rem;
+        }
+
+        .logo-sub {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--c-primary);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            display: block;
+            margin-top: -2px;
+        }
+
+        .admin-badge {
+            background: var(--c-purple-soft);
+            color: var(--c-purple);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: .8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(124, 58, 237, .2);
+        }
+
+        .theme-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--c-border);
+            background: var(--c-surface2);
+            color: var(--c-text2);
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: .2s;
+        }
+
+        .theme-btn:hover {
+            background: var(--c-border);
+            color: var(--c-text);
+        }
+
+        /* Main Content */
+        #main-content {
+            padding-top: 110px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 32px;
+        }
+
+        /* Login Section */
+        #login-section {
+            max-width: 440px;
+            margin: 40px auto;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -.03em;
+        }
+
+        .login-header p {
+            color: var(--c-text2);
+        }
+
+        .error-message {
+            display: none;
+            padding: 12px 16px;
+            background: var(--c-red-soft);
+            color: var(--c-red);
+            border-radius: 8px;
+            font-size: .85rem;
+            margin-bottom: 16px;
+            border: 1px solid rgba(220, 38, 38, .2);
+        }
+
+        /* Admin Header */
+        .admin-header {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-lg);
+            padding: 20px 24px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .admin-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--c-purple);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .admin-details h3 {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--c-text);
+            margin-bottom: 4px;
+        }
+
+        .admin-details p {
+            font-size: .85rem;
+            color: var(--c-text3);
+        }
+
+        .logout-btn {
+            background: var(--c-surface2);
+            color: var(--c-text2);
+            border: 1px solid var(--c-border);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: .2s;
+        }
+
+        .logout-btn:hover {
+            background: var(--c-red-soft);
+            color: var(--c-red);
+            border-color: var(--c-red);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-lg);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: .2s;
+        }
+
+        .stat-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--c-primary);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--c-primary-soft);
+            color: var(--c-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .stat-content h4 {
+            font-size: .85rem;
+            font-weight: 600;
+            color: var(--c-text3);
+            margin-bottom: 4px;
+        }
+
+        .stat-content .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--c-text);
+            line-height: 1.2;
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .section-header h2 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -.02em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-header h2 i {
+            color: var(--c-primary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Group Tabs */
+        .group-tabs-container {
+            background: var(--c-surface2);
+            border: 1px solid var(--c-border);
+            border-radius: 14px;
+            padding: 8px;
+            margin-bottom: 24px;
+        }
+
+        .group-tabs-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px 8px 8px;
+            border-bottom: 1px solid var(--c-border);
+            margin-bottom: 8px;
+        }
+
+        .group-tabs-title {
+            font-size: .8rem;
+            font-weight: 600;
+            color: var(--c-text3);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .group-tabs-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .group-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        .group-tab {
+            flex: 0 0 auto;
+            min-width: 100px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            color: var(--c-text2);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-size: .9rem;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--c-surface);
+        }
+
+        .group-tab:hover {
+            background: var(--c-surface);
+            color: var(--c-text);
+            border-color: var(--c-border);
+        }
+
+        .group-tab.active {
+            background: var(--c-surface);
+            color: var(--c-primary);
+            border-color: var(--c-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .group-tab .delete-group-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--c-text3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .8rem;
+            transition: all 0.2s;
+        }
+
+        .group-tab .delete-group-icon:hover {
+            background: var(--c-red-soft);
+            color: var(--c-red);
+        }
+
+        /* PDF Manager Grid */
+        .pdf-manager {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 24px;
+        }
+
+        /* Upload Panel */
+        .upload-panel {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-xl);
+            padding: 24px;
+            height: fit-content;
+        }
+
+        .upload-panel h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--c-text);
+        }
+
+        .upload-panel h3 i {
+            color: var(--c-primary);
+        }
+
+        .file-upload-area {
+            border: 2px dashed var(--c-border);
+            border-radius: var(--r-lg);
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 16px;
+            background: var(--c-surface2);
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--c-primary);
+            background: var(--c-primary-soft);
+        }
+
+        .file-upload-area i {
+            font-size: 2.5rem;
+            color: var(--c-primary);
+            margin-bottom: 12px;
+        }
+
+        .file-upload-area p {
+            color: var(--c-text2);
+            font-size: .9rem;
+            margin-bottom: 4px;
+        }
+
+        .file-upload-area small {
+            color: var(--c-text3);
+            font-size: .75rem;
+        }
+
+        #pdfFile {
+            display: none;
+        }
+
+        .selected-file {
+            background: var(--c-green-soft);
+            border: 1px solid rgba(22, 163, 74, .2);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--c-green);
+            font-size: .85rem;
+            word-break: break-all;
+        }
+
+        .selected-file i {
+            font-size: 1.1rem;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--c-surface2);
+            border-radius: 99px;
+            margin-top: 16px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--c-primary);
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 99px;
+        }
+
+        /* PDF List Panel */
+        .pdf-list-panel {
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-xl);
+            padding: 24px;
+        }
+
+        .pdf-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--c-border);
+        }
+
+        .pdf-list-header h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pdf-list-header h3 i {
+            color: var(--c-primary);
+        }
+
+        .pdf-count-badge {
+            background: var(--c-primary-soft);
+            color: var(--c-primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: .8rem;
+            font-weight: 600;
+        }
+
+        .pdf-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .pdf-item {
+            background: var(--c-surface2);
+            border: 1px solid var(--c-border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.2s;
+        }
+
+        .pdf-item:hover {
+            border-color: var(--c-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .pdf-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--c-red-soft);
+            color: var(--c-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .pdf-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .pdf-name {
+            font-weight: 600;
+            font-size: .9rem;
+            color: var(--c-text);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pdf-meta {
+            font-size: .75rem;
+            color: var(--c-text3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pdf-meta i {
+            color: var(--c-primary);
+            width: 14px;
+        }
+
+        .pdf-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--c-border);
+            background: var(--c-surface);
+            color: var(--c-text2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--c-primary);
+            color: white;
+            border-color: var(--c-primary);
+        }
+
+        .action-btn.delete:hover {
+            background: var(--c-red);
+            color: white;
+            border-color: var(--c-red);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--c-text3);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            color: var(--c-text3);
+            opacity: 0.3;
+        }
+
+        .empty-state h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--c-text);
+            margin-bottom: 4px;
+        }
+
+        .empty-state p {
+            font-size: .85rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: .3s;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-box {
+            width: 90%;
+            max-width: 500px;
+            background: var(--c-surface);
+            border: 1px solid var(--c-border);
+            border-radius: var(--r-xl);
+            padding: 0;
+            transform: scale(0.95);
+            transition: .3s;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-overlay.open .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-hdr {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--c-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-hdr h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: var(--c-text2);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: .2s;
+        }
+
+        .close-btn:hover {
+            background: var(--c-surface2);
+            color: var(--c-text);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px 24px;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 9999;
+            animation: slideUp 0.3s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        /* Warning Text */
+        .warning-text {
+            color: var(--c-red);
+            font-size: .85rem;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .warning-text i {
+            color: var(--c-red);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 32px 20px;
+            border-top: 1px solid var(--c-border);
+            background: linear-gradient(to top, var(--c-surface2), transparent);
+            margin-top: 60px;
+        }
+
+        .footer-brand {
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--c-primary);
+        }
+
+        .footer-made {
+            font-size: .8rem;
+            color: var(--c-text2);
+            margin-top: 8px;
+        }
+
+        .footer-made .heart {
+            color: #e11d48;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .pdf-manager {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .container {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body data-theme="light">
+    <!-- SMPS Brand Strip -->
+    <div class="smps-brand-strip">
+        <i class="fas fa-shield-halved"></i>
+        <span>SMPS TECH LABS</span>
+        <div class="dot"></div>
+        <span>Admin PDF Manager</span>
+        <div class="dot"></div>
+        <span>v2.0</span>
+    </div>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="loader-logo">
+            <i class="fas fa-shield-halved"></i>
+        </div>
+        <div class="loader-ring"></div>
+        <div class="loader-text">Loading Admin Panel…</div>
+    </div>
+
+    <!-- Top Navigation -->
+    <nav id="top-nav">
+        <a class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+            <div>
+                SMPS Admin
+                <span class="logo-sub">PDF Manager</span>
+            </div>
+        </a>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <span class="admin-badge"><i class="fas fa-crown"></i> Admin</span>
+            <button class="theme-btn" onclick="App.toggleTheme()" id="theme-btn"><i class="fas fa-moon"></i></button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        <!-- Login Section -->
+        <div id="login-section" class="container">
+            <div class="card" style="max-width: 440px; margin: 0 auto;">
+                <div class="login-header">
+                    <div
+                        style="width: 80px; height: 80px; background: var(--c-primary-soft); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-shield-halved" style="font-size: 2rem; color: var(--c-primary);"></i>
+                    </div>
+                    <h2>Admin Access</h2>
+                    <p>Enter your credentials to manage PDFs</p>
+                </div>
+                <div id="login-error" class="error-message"></div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label><i class="fas fa-user" style="margin-right: 6px;"></i>Username</label>
+                        <input type="text" id="username" class="input" value="admin" placeholder="Enter username"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock" style="margin-right: 6px;"></i>Password</label>
+                        <input type="password" id="password" class="input" value="admin@123"
+                            placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary"
+                        style="width: 100%; justify-content: center; padding: 14px;" id="login-btn">
+                        <i class="fas fa-sign-in-alt"></i> Access Dashboard
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Panel (hidden initially) -->
+        <div id="admin-section" class="container hidden">
+            <!-- Admin Header -->
+            <div class="admin-header">
+                <div class="admin-info">
+                    <div class="admin-avatar">
+                        <i class="fas fa-shield-halved"></i>
+                    </div>
+                    <div class="admin-details">
+                        <h3>Super Admin</h3>
+                        <p><i class="fas fa-shield-alt" style="color: var(--c-primary); margin-right: 6px;"></i>Full
+                            Access · PDF Manager</p>
+                    </div>
+                </div>
+                <button class="logout-btn" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </button>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-content">
+                        <h4>Total Groups</h4>
+                        <div class="stat-value" id="total-groups">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-file-pdf"></i></div>
+                    <div class="stat-content">
+                        <h4>Total PDFs</h4>
+                        <div class="stat-value" id="total-pdfs">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-database"></i></div>
+                    <div class="stat-content">
+                        <h4>Storage Used</h4>
+                        <div class="stat-value" id="storage-used">0 MB</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="stat-content">
+                        <h4>Per Group Limit</h4>
+                        <div class="stat-value">20</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section Header -->
+            <div class="section-header">
+                <h2><i class="fas fa-layer-group"></i> Group Management</h2>
+                <div class="header-actions">
+                    <button class="btn btn-primary btn-sm" onclick="App.showAddGroupModal()">
+                        <i class="fas fa-plus"></i> Add Group
+                    </button>
+                </div>
+            </div>
+
+            <!-- Group Tabs with Delete Option -->
+            <div class="group-tabs-container">
+                <div class="group-tabs-header">
+                    <span class="group-tabs-title"><i class="fas fa-tags"></i> Available Groups</span>
+                    <span class="group-tabs-actions">
+                        <span class="badge badge-blue" id="groups-count">0 groups</span>
+                    </span>
+                </div>
+                <div class="group-tabs" id="group-tabs">
+                    <!-- Groups will be loaded here -->
+                </div>
+            </div>
+
+            <!-- PDF Manager -->
+            <div class="pdf-manager">
+                <!-- Upload Panel -->
+                <div class="upload-panel">
+                    <h3><i class="fas fa-upload"></i> Upload PDF</h3>
+
+                    <div class="file-upload-area" id="file-upload-area">
+                        <input type="file" id="pdf-file" accept=".pdf">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to select PDF file</p>
+                        <small>Maximum file size: 1MB (Firestore limit)</small>
+                    </div>
+
+                    <div id="selected-file-info" class="selected-file hidden">
+                        <i class="fas fa-file-pdf"></i>
+                        <span id="file-name"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Document Name (optional)</label>
+                        <input type="text" id="doc-name" class="input" placeholder="e.g. Project Report Phase 1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Group</label>
+                        <select id="group-select" class="input">
+                            <!-- Groups will be populated here -->
+                        </select>
+                    </div>
+
+                    <button class="btn btn-success" style="width: 100%;" onclick="App.uploadPDF()" id="upload-btn">
+                        <i class="fas fa-upload"></i> Upload to Group
+                    </button>
+
+                    <div class="progress-bar" id="upload-progress">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                </div>
+
+                <!-- PDF List Panel -->
+                <div class="pdf-list-panel">
+                    <div class="pdf-list-header">
+                        <h3><i class="fas fa-folder-open"></i> <span id="current-group-name">Select a Group</span>
+                            Documents</h3>
+                        <span class="pdf-count-badge" id="pdf-count">0/20</span>
+                    </div>
+                    <div class="pdf-items" id="pdf-list">
+                        <div class="empty-state">
+                            <i class="fas fa-folder-open"></i>
+                            <h4>Select a Group</h4>
+                            <p>Click on a group tab above to view its documents</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-brand">SMPS Tech Labs</div>
+        <div class="footer-made">Made with <span class="heart">♥</span> in India by <strong>SMPS Tech Labs</strong>
+        </div>
+    </div>
+
+    <!-- Add Group Modal -->
+    <div id="add-group-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-hdr">
+                <h3>Add New Group</h3>
+                <button class="close-btn" onclick="App.closeAddGroupModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Group Number</label>
+                    <input type="number" id="new-group-number" class="input" placeholder="e.g. 11" min="1" max="100">
+                </div>
+                <div class="form-group">
+                    <label>Group Name / Project Title</label>
+                    <input type="text" id="new-group-name" class="input" placeholder="Enter group/project name">
+                </div>
+                <div class="form-group">
+                    <label>Group Description (optional)</label>
+                    <textarea id="new-group-description" class="input" rows="3"
+                        placeholder="Enter detailed description"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="App.closeAddGroupModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="App.addNewGroup()">
+                    <i class="fas fa-plus"></i> Create Group
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Group Confirmation Modal -->
+    <div id="delete-group-modal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-hdr">
+                <h3>Delete Group</h3>
+                <button class="close-btn" onclick="App.closeDeleteGroupModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div
+                        style="width: 60px; height: 60px; background: var(--c-red-soft); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 1.8rem; color: var(--c-red);"></i>
+                    </div>
+                    <h3 style="margin-bottom: 8px;">Are you sure?</h3>
+                    <p class="warning-text" style="justify-content: center;">
+                        <i class="fas fa-info-circle"></i> This action cannot be undone
+                    </p>
+                </div>
+
+                <div id="delete-group-info" class="card" style="background: var(--c-surface2); margin-bottom: 16px;">
+                    <!-- Group info will be populated here -->
+                </div>
+
+                <div class="warning-text" style="margin-bottom: 16px;">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span id="delete-warning-message">All PDFs in this group will also be deleted.</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="App.closeDeleteGroupModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="App.confirmDeleteGroup()" id="confirm-delete-btn">
+                    <i class="fas fa-trash"></i> Delete Group
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script>
+        // Firebase Configuration
+        firebase.initializeApp({
+            apiKey: "AIzaSyBN4o8oj-6DhJb51sGGrcyS8d9SDX7HKWk",
+            authDomain: "students-management-2ec78.firebaseapp.com",
+            projectId: "students-management-2ec78",
+            storageBucket: "students-management-2ec78.firebasestorage.app",
+            messagingSenderId: "649634574508",
+            appId: "1:649634574508:web:d856dbe5bcc112fde0ef09"
+        });
+
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+        const PATH = 'artifacts/smps-v1/public/data';
+
+        // Default group names for initial setup
+        const DEFAULT_GROUP_NAMES = {
+            1: "Forward engineering and development of smart integrated BMS",
+            2: "Techno-Commercial Design & Core Business Perspective for EV Charging Stations in the Indian Market, Including EV Tricycle Project Development",
+            3: "Forward engineering / reverse engineering and development of AC / DC SMPS power supply of output 48V 60A using CAN Communication and RS485",
+            4: "Forword Engineering & Development of AC DC SMPS Power Supply of output 48V, 50A Project",
+            5: "Forword Engineering & Development of AC DC SMPS Power Supply of output 24V, 30A",
+            6: "Project Group 6",
+            7: "Project Group 7",
+            8: "Project Group 8",
+            9: "Project Group 9",
+            10: "Project Group 10"
+        };
+
+        const App = {
+            currentGroupId: null,
+            groups: [],
+            pdfs: {},
+            selectedFile: null,
+            theme: localStorage.getItem('theme') || 'light',
+            unsubscribeGroups: null,
+            groupToDelete: null,
+
+            async init() {
+                document.body.setAttribute('data-theme', this.theme);
+                this.applyThemeIcon();
+                await this.anonymousAuth();
+                this.setupEventListeners();
+                setTimeout(() => document.getElementById('loader').classList.add('hidden'), 1200);
+            },
+
+            async anonymousAuth() {
+                try {
+                    await auth.signInAnonymously();
+                } catch (e) {
+                    console.error('Auth error:', e);
+                }
+            },
+
+            applyThemeIcon() {
+                const icon = this.theme === 'dark' ? 'fa-sun' : 'fa-moon';
+                document.getElementById('theme-btn').innerHTML = `<i class="fas ${icon}"></i>`;
+            },
+
+            toggleTheme() {
+                this.theme = this.theme === 'light' ? 'dark' : 'light';
+                document.body.setAttribute('data-theme', this.theme);
+                localStorage.setItem('theme', this.theme);
+                this.applyThemeIcon();
+            },
+
+            setupEventListeners() {
+                document.getElementById('login-form').addEventListener('submit', (e) => this.handleLogin(e));
+                document.getElementById('logout-btn').addEventListener('click', () => this.logout());
+
+                // File upload area click
+                document.getElementById('file-upload-area').addEventListener('click', () => {
+                    document.getElementById('pdf-file').click();
+                });
+
+                // File selection
+                document.getElementById('pdf-file').addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        if (file.type !== 'application/pdf') {
+                            this.showToast('Please select a PDF file', 'error');
+                            document.getElementById('pdf-file').value = '';
+                            return;
+                        }
+                        if (file.size > 1024 * 1024) { // 1MB limit for Firestore
+                            this.showToast('File too large. Max 1MB for Firestore storage', 'error');
+                            document.getElementById('pdf-file').value = '';
+                            return;
+                        }
+                        this.selectedFile = file;
+                        document.getElementById('selected-file-info').classList.remove('hidden');
+                        document.getElementById('file-name').textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+                    }
+                });
+            },
+
+            handleLogin(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+
+                if (username === 'admin' && password === 'admin@123') {
+                    this.showAdminPanel();
+                } else {
+                    document.getElementById('login-error').textContent = 'Invalid username or password';
+                    document.getElementById('login-error').style.display = 'block';
+                }
+            },
+
+            async showAdminPanel() {
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('admin-section').classList.remove('hidden');
+
+                await this.loadGroups();
+                this.setupRealtimeGroups();
+            },
+
+            async loadGroups() {
+                try {
+                    const snapshot = await db.collection(`${PATH}/groups`).get();
+
+                    if (!snapshot.empty) {
+                        this.groups = snapshot.docs.map(doc => ({
+                            id: doc.id,
+                            ...doc.data()
+                        }));
+
+                        // If no groups exist, create default ones
+                        if (this.groups.length === 0) {
+                            await this.createDefaultGroups();
+                        }
+                    } else {
+                        await this.createDefaultGroups();
+                    }
+
+                    // Sort groups by number
+                    this.groups.sort((a, b) => (a.number || 999) - (b.number || 999));
+
+                    // Set current group to first group if not set
+                    if (!this.currentGroupId && this.groups.length > 0) {
+                        this.currentGroupId = this.groups[0].id;
+                    }
+
+                    this.renderGroupTabs();
+                    this.populateGroupSelect();
+
+                    if (this.currentGroupId) {
+                        await this.loadPDFsForGroup(this.currentGroupId);
+                    }
+
+                    this.updateStats();
+
+                } catch (e) {
+                    console.error('Error loading groups:', e);
+                    this.showToast('Error loading groups', 'error');
+                }
+            },
+
+            setupRealtimeGroups() {
+                // Set up real-time listener for groups
+                this.unsubscribeGroups = db.collection(`${PATH}/groups`).onSnapshot((snapshot) => {
+                    this.groups = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+
+                    // Sort groups by number
+                    this.groups.sort((a, b) => (a.number || 999) - (b.number || 999));
+
+                    this.renderGroupTabs();
+                    this.populateGroupSelect();
+
+                    if (this.currentGroupId) {
+                        // Check if current group still exists
+                        const groupExists = this.groups.some(g => g.id === this.currentGroupId);
+                        if (!groupExists && this.groups.length > 0) {
+                            this.currentGroupId = this.groups[0].id;
+                            this.loadPDFsForGroup(this.currentGroupId);
+                        } else if (groupExists) {
+                            this.loadPDFsForGroup(this.currentGroupId);
+                        }
+                    } else if (this.groups.length > 0) {
+                        this.currentGroupId = this.groups[0].id;
+                        this.loadPDFsForGroup(this.currentGroupId);
+                    }
+
+                    this.updateStats();
+                });
+            },
+
+            async createDefaultGroups() {
+                const batch = db.batch();
+
+                for (let i = 1; i <= 10; i++) {
+                    const groupRef = db.collection(`${PATH}/groups`).doc();
+                    batch.set(groupRef, {
+                        number: i,
+                        name: `Group ${i}`,
+                        fullName: DEFAULT_GROUP_NAMES[i],
+                        description: DEFAULT_GROUP_NAMES[i],
+                        members: [],
+                        pdfs: [],
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+
+                await batch.commit();
+            },
+
+            renderGroupTabs() {
+                const tabsContainer = document.getElementById('group-tabs');
+
+                if (this.groups.length === 0) {
+                    tabsContainer.innerHTML = `
+                        <div style="width: 100%; text-align: center; padding: 20px; color: var(--c-text3);">
+                            <i class="fas fa-info-circle"></i> No groups created yet. Click "Add Group" to create one.
+                        </div>
+                    `;
+                    return;
+                }
+
+                tabsContainer.innerHTML = this.groups.map(group => {
+                    const groupNumber = group.number || '?';
+                    const isActive = group.id === this.currentGroupId;
+                    const pdfCount = (group.pdfs || []).length;
+
+                    return `
+                        <div class="group-tab ${isActive ? 'active' : ''}" 
+                             onclick="App.switchGroup('${group.id}')">
+                            <span style="flex: 1;">Group ${groupNumber}</span>
+                            <span class="badge badge-blue" style="margin: 0 4px; font-size: 9px;">${pdfCount}</span>
+                            <span class="delete-group-icon" onclick="event.stopPropagation(); App.showDeleteGroupModal('${group.id}')" title="Delete Group">
+                                <i class="fas fa-times"></i>
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('groups-count').textContent = `${this.groups.length} group${this.groups.length !== 1 ? 's' : ''}`;
+            },
+
+            populateGroupSelect() {
+                const select = document.getElementById('group-select');
+
+                if (this.groups.length === 0) {
+                    select.innerHTML = '<option value="">No groups available</option>';
+                    return;
+                }
+
+                select.innerHTML = this.groups.map(group => {
+                    const groupNumber = group.number || '?';
+                    const displayName = group.fullName || group.name || `Group ${groupNumber}`;
+                    return `<option value="${group.id}" ${group.id === this.currentGroupId ? 'selected' : ''}>
+                        Group ${groupNumber} - ${displayName.substring(0, 50)}${displayName.length > 50 ? '...' : ''}
+                    </option>`;
+                }).join('');
+            },
+
+            async switchGroup(groupId) {
+                this.currentGroupId = groupId;
+                this.renderGroupTabs();
+
+                // Update select
+                document.getElementById('group-select').value = groupId;
+
+                await this.loadPDFsForGroup(groupId);
+
+                // Clear file selection
+                this.selectedFile = null;
+                document.getElementById('pdf-file').value = '';
+                document.getElementById('selected-file-info').classList.add('hidden');
+                document.getElementById('doc-name').value = '';
+            },
+
+            async loadPDFsForGroup(groupId) {
+                try {
+                    const groupDoc = await db.collection(`${PATH}/groups`).doc(groupId).get();
+
+                    if (groupDoc.exists && groupDoc.data().pdfs) {
+                        this.pdfs[groupId] = groupDoc.data().pdfs;
+                    } else {
+                        this.pdfs[groupId] = [];
+                    }
+                } catch (e) {
+                    console.error('Error loading PDFs:', e);
+                    this.pdfs[groupId] = [];
+                }
+
+                this.renderPDFList(groupId);
+                this.updateStats();
+            },
+
+            renderPDFList(groupId) {
+                const pdfList = document.getElementById('pdf-list');
+                const pdfs = this.pdfs[groupId] || [];
+                const group = this.groups.find(g => g.id === groupId);
+                const groupNumber = group?.number || '?';
+                const groupName = group?.fullName || group?.name || `Group ${groupNumber}`;
+
+                document.getElementById('current-group-name').textContent = groupName.length > 30 ? groupName.substring(0, 30) + '...' : groupName;
+                document.getElementById('pdf-count').textContent = `${pdfs.length}/20`;
+
+                if (pdfs.length === 0) {
+                    pdfList.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-folder-open"></i>
+                            <h4>No Documents</h4>
+                            <p>Upload PDFs to this group using the form</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                pdfList.innerHTML = pdfs.map((pdf, index) => `
+                    <div class="pdf-item">
+                        <div class="pdf-icon"><i class="fas fa-file-pdf"></i></div>
+                        <div class="pdf-info">
+                            <div class="pdf-name">${pdf.name || pdf.fileName || `Document ${index + 1}`}</div>
+                            <div class="pdf-meta">
+                                <span><i class="fas fa-user"></i> ${pdf.uploadedBy || 'Admin'}</span>
+                                <span><i class="fas fa-calendar"></i> ${pdf.uploadedAt || ''}</span>
+                                <span><i class="fas fa-file"></i> ${pdf.size ? (pdf.size / 1024).toFixed(1) + ' KB' : ''}</span>
+                            </div>
+                        </div>
+                        <div class="pdf-actions">
+                            <button class="action-btn delete" onclick="App.deletePDF('${groupId}', ${index})" title="Delete PDF">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            async uploadPDF() {
+                if (!this.selectedFile) {
+                    this.showToast('Please select a PDF file first', 'error');
+                    return;
+                }
+
+                const groupId = document.getElementById('group-select').value;
+                if (!groupId) {
+                    this.showToast('Please select a group', 'error');
+                    return;
+                }
+
+                const group = this.groups.find(g => g.id === groupId);
+                const currentPDFs = this.pdfs[groupId] || [];
+
+                if (currentPDFs.length >= 20) {
+                    this.showToast('Maximum 20 PDFs per group reached', 'error');
+                    return;
+                }
+
+                const uploadBtn = document.getElementById('upload-btn');
+                const progressBar = document.getElementById('upload-progress');
+                const progressFill = document.getElementById('progress-fill');
+
+                uploadBtn.disabled = true;
+                progressBar.style.display = 'block';
+                progressFill.style.width = '0%';
+
+                try {
+                    const reader = new FileReader();
+
+                    reader.onload = async (e) => {
+                        progressFill.style.width = '50%';
+
+                        const docName = document.getElementById('doc-name').value.trim() || this.selectedFile.name.replace('.pdf', '');
+
+                        const newPDF = {
+                            id: `pdf-${Date.now()}`,
+                            name: docName,
+                            fileName: this.selectedFile.name,
+                            url: e.target.result,
+                            uploadedBy: 'Admin',
+                            uploadedAt: new Date().toLocaleDateString('en-IN'),
+                            size: this.selectedFile.size
+                        };
+
+                        // Update local state
+                        if (!this.pdfs[groupId]) {
+                            this.pdfs[groupId] = [];
+                        }
+                        this.pdfs[groupId].push(newPDF);
+
+                        // Update Firestore
+                        await db.collection(`${PATH}/groups`).doc(groupId).update({
+                            pdfs: this.pdfs[groupId]
+                        });
+
+                        progressFill.style.width = '100%';
+
+                        setTimeout(() => {
+                            progressBar.style.display = 'none';
+                            progressFill.style.width = '0%';
+                        }, 500);
+
+                        this.renderPDFList(groupId);
+                        this.updateStats();
+
+                        // Reset form
+                        this.selectedFile = null;
+                        document.getElementById('pdf-file').value = '';
+                        document.getElementById('selected-file-info').classList.add('hidden');
+                        document.getElementById('doc-name').value = '';
+
+                        this.showToast('PDF uploaded successfully!', 'success');
+                    };
+
+                    reader.readAsDataURL(this.selectedFile);
+
+                } catch (error) {
+                    console.error('Upload error:', error);
+                    this.showToast('Upload failed. File may be too large.', 'error');
+                } finally {
+                    uploadBtn.disabled = false;
+                }
+            },
+
+            async deletePDF(groupId, pdfIndex) {
+                if (!confirm('Are you sure you want to delete this PDF?')) return;
+
+                try {
+                    // Remove from local state
+                    this.pdfs[groupId].splice(pdfIndex, 1);
+
+                    // Update Firestore
+                    await db.collection(`${PATH}/groups`).doc(groupId).update({
+                        pdfs: this.pdfs[groupId]
+                    });
+
+                    this.renderPDFList(groupId);
+                    this.updateStats();
+                    this.showToast('PDF deleted successfully', 'success');
+
+                } catch (error) {
+                    console.error('Delete error:', error);
+                    this.showToast('Delete failed', 'error');
+                }
+            },
+
+            updateStats() {
+                let totalPDFs = 0;
+                let totalSize = 0;
+
+                this.groups.forEach(group => {
+                    const pdfs = group.pdfs || [];
+                    totalPDFs += pdfs.length;
+                    pdfs.forEach(pdf => {
+                        totalSize += pdf.size || 0;
+                    });
+                });
+
+                document.getElementById('total-groups').textContent = this.groups.length;
+                document.getElementById('total-pdfs').textContent = totalPDFs;
+                document.getElementById('storage-used').textContent = (totalSize / (1024 * 1024)).toFixed(2) + ' MB';
+            },
+
+            showAddGroupModal() {
+                document.getElementById('add-group-modal').classList.add('open');
+            },
+
+            closeAddGroupModal() {
+                document.getElementById('add-group-modal').classList.remove('open');
+                document.getElementById('new-group-number').value = '';
+                document.getElementById('new-group-name').value = '';
+                document.getElementById('new-group-description').value = '';
+            },
+
+            async addNewGroup() {
+                const number = parseInt(document.getElementById('new-group-number').value);
+                const name = document.getElementById('new-group-name').value.trim();
+                const description = document.getElementById('new-group-description').value.trim();
+
+                if (!number || !name) {
+                    this.showToast('Group number and name are required', 'error');
+                    return;
+                }
+
+                // Check if group number already exists
+                const existingGroup = this.groups.find(g => g.number === number);
+                if (existingGroup) {
+                    this.showToast(`Group ${number} already exists. Please use a different number.`, 'error');
+                    return;
+                }
+
+                try {
+                    const groupData = {
+                        number: number,
+                        name: `Group ${number}`,
+                        fullName: name,
+                        description: description || name,
+                        members: [],
+                        pdfs: [],
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    };
+
+                    await db.collection(`${PATH}/groups`).add(groupData);
+
+                    this.closeAddGroupModal();
+                    this.showToast('Group created successfully!', 'success');
+
+                } catch (error) {
+                    console.error('Error creating group:', error);
+                    this.showToast('Failed to create group', 'error');
+                }
+            },
+
+            showDeleteGroupModal(groupId) {
+                const group = this.groups.find(g => g.id === groupId);
+                if (!group) return;
+
+                this.groupToDelete = group;
+
+                const pdfCount = (group.pdfs || []).length;
+                const deleteInfo = document.getElementById('delete-group-info');
+
+                deleteInfo.innerHTML = `
+                    <div style="padding: 12px;">
+                        <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 8px;">Group ${group.number}</div>
+                        <div style="font-size: .9rem; color: var(--c-text2); margin-bottom: 12px;">${group.fullName || group.name}</div>
+                        <div style="display: flex; gap: 16px;">
+                            <div><span class="badge badge-blue">${pdfCount} PDFs</span></div>
+                            <div><span class="badge badge-purple">${group.members?.length || 0} Members</span></div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('delete-warning-message').textContent =
+                    pdfCount > 0
+                        ? `This group has ${pdfCount} PDF(s) that will be permanently deleted.`
+                        : 'This group has no PDFs and will be permanently deleted.';
+
+                document.getElementById('delete-group-modal').classList.add('open');
+            },
+
+            closeDeleteGroupModal() {
+                document.getElementById('delete-group-modal').classList.remove('open');
+                this.groupToDelete = null;
+            },
+
+            async confirmDeleteGroup() {
+                if (!this.groupToDelete) return;
+
+                const groupId = this.groupToDelete.id;
+                const deleteBtn = document.getElementById('confirm-delete-btn');
+                deleteBtn.disabled = true;
+                deleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+
+                try {
+                    // Delete the group document from Firestore
+                    await db.collection(`${PATH}/groups`).doc(groupId).delete();
+
+                    // Clear local data
+                    if (this.currentGroupId === groupId) {
+                        this.currentGroupId = this.groups.length > 1
+                            ? this.groups.find(g => g.id !== groupId)?.id
+                            : null;
+                    }
+
+                    this.closeDeleteGroupModal();
+                    this.showToast('Group deleted successfully', 'success');
+
+                } catch (error) {
+                    console.error('Error deleting group:', error);
+                    this.showToast('Failed to delete group', 'error');
+                } finally {
+                    deleteBtn.disabled = false;
+                    deleteBtn.innerHTML = '<i class="fas fa-trash"></i> Delete Group';
+                }
+            },
+
+            showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.style.background = type === 'success' ? '#16A34A' : type === 'error' ? '#DC2626' : '#1a56db';
+                toast.textContent = message;
+                document.body.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            },
+
+            logout() {
+                // Clean up listeners
+                if (this.unsubscribeGroups) {
+                    this.unsubscribeGroups();
+                }
+
+                document.getElementById('admin-section').classList.add('hidden');
+                document.getElementById('login-section').classList.remove('hidden');
+                document.getElementById('username').value = 'admin';
+                document.getElementById('password').value = 'admin@123';
+                document.getElementById('login-error').style.display = 'none';
+                this.currentGroupId = null;
+                this.groups = [];
+                this.pdfs = {};
+                this.groupToDelete = null;
+            }
+        };
+
+        window.App = App;
+        document.addEventListener('DOMContentLoaded', () => App.init());
+    </script>
+</body>
+
+</html>
